@@ -1,4 +1,4 @@
-(function(){
+window.lapkaApp = function(){
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var layer = document.getElementById('fx');
 
@@ -6,7 +6,8 @@
   var KEY = 'lapka-v2';
   var S = {};
   try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch(e) { S = {}; }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} }
+  function sync(){ if (window.lapkaSync) window.lapkaSync.push(); }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} sync(); }
   function num(v){ return typeof v === 'number' && isFinite(v) ? v : 0; }
   function todayKey(){
     var d = new Date();
@@ -854,6 +855,7 @@
     dailyMeta.hidden = true;
     var tk = todayKey();
     if (!S.plans || S.plans.day !== tk) S.plans = {day: tk, done: []};
+    if (!Array.isArray(S.plans.done)) S.plans.done = [];
     var mine = pickDay(PLAN_K, k, 3, 37);
     var hers = pickDay(PLAN_L.map(function(_, i){ return i; }), k, 3, 41);
     dailyBody.innerHTML = '';
@@ -917,6 +919,7 @@
       c.setAttribute('aria-pressed', String(on));
       saved[id] = on;
       try { localStorage.setItem(CKEY, JSON.stringify(saved)); } catch(e) {}
+      sync();
       if (on) burst(c, ['✨'], 6);
     });
   });
@@ -1287,4 +1290,7 @@
   renderUlt();
   if (S.pending) ultSay.textContent = 'Котик использовал «Множественные тьмоки». Ответишь?';
   if (S.total < 100 && !rankSay.textContent) rankSay.textContent = RANK_LINES['Воин'];
-})();
+};
+// sync.js грузится раньше: он запустит страницу, когда подтянет данные из базы.
+// Если sync.js не загрузился — запускаемся сразу, без синхронизации.
+if (window.lapkaSync) window.lapkaSync.ready(); else window.lapkaApp();
