@@ -16,6 +16,19 @@ window.lapkaApp = function(){
   S.total = num(S.total); S.today = num(S.today); S.charge = num(S.charge);
   S.returned = num(S.returned); S.hugs = num(S.hugs);
   S.seen = S.seen && typeof S.seen === 'object' ? S.seen : {};
+
+  // ---------- сезоны тьмоков (как в мобле) ----------
+  // Новый сезон: ранг сбрасывается, но стартовый — Эпик (1000). Прошлый сезон остаётся в карточке ранга.
+  var SEASON = 2, SEASON_NAME = '«Зима»', SEASON_BASE = 1000;
+  if (num(S.season) < SEASON){
+    S.prev = {season: num(S.season) || 1, total: S.total};
+    S.season = SEASON; S.sbase = SEASON_BASE;
+    S.total = SEASON_BASE; S.returned = 0; S.charge = 0; S.pending = false;
+    S.seasonDay = todayKey();
+    save();
+  }
+  S.sbase = num(S.sbase);
+  function seasonKisses(){ return Math.max(0, S.total - S.sbase); }
   function rollDay(){
     var k = todayKey();
     if (S.day !== k){ S.day = k; S.today = 0; save(); }
@@ -99,7 +112,7 @@ window.lapkaApp = function(){
     }
   }
 
-  var PATCH = 'winter-1';
+  var PATCH = 'winter-2';
   var patchSec = document.getElementById('patchSec');
   var patchBox = document.getElementById('patch');
   var patchClose = document.getElementById('patchClose');
@@ -304,18 +317,21 @@ window.lapkaApp = function(){
 
   var st = S.st && typeof S.st === 'object' ? S.st : null;
   var tday = dayNum(), stEvent = null;
+  // Серия не бывает меньше настоящей: 27 ноября 2026 было 191, дальше +1 каждый день.
+  var ST_FLOOR = 191 + tday - Math.round(Date.UTC(2026, 10, 27) / 864e5);
   if (!st){
-    st = {n:191, pet:1, last:tday, name:''};
+    st = {n:ST_FLOOR, pet:1, last:tday, name:''};
     stEvent = 'born';
   } else if (tday > num(st.last)){
     var gap = tday - num(st.last) - 1;
     st.n = num(st.n) + 1; st.pet = num(st.pet) + 1; st.last = tday;
     stEvent = gap > 0 ? 'frozen' : 'fed';
   }
+  if (num(st.n) < ST_FLOOR){ st.n = ST_FLOOR; save(); }
   S.st = st;
   if (stEvent){
     var stg = stageOf(st.pet), grew = stEvent !== 'born' && stg > stageOf(st.pet - 1), msg;
-    if (stEvent === 'born') msg = 'Котик восстановил твои 190 дней. Теперь это ваша серия, и она не сгорит. А котёнок будет расти каждый день, когда ты заходишь';
+    if (stEvent === 'born') msg = 'Котик восстановил твою серию: ' + st.n + ' ' + plural(st.n, ['день','дня','дней']) + '. Она не сгорит. А котёнок будет расти каждый день, когда ты заходишь';
     else if (grew){ msg = GROW[stg]; if (stg === 4) S.skin = 'crown'; }
     else if (stEvent === 'frozen') msg = 'Пока тебя не было, котёнок замёрз ❄️ Котик потратил заморозку, серия цела';
     else msg = isNight() ? 'Котёнок поел и уснул. Тебе тоже скоро пора' : FED[tday % FED.length];
@@ -409,44 +425,23 @@ window.lapkaApp = function(){
   });
   applySkin();
 
-  // ---------- новогодний календарь ----------
-  var ADV = [
-    ['❄️', 'Первый день зимы. Котик официально открывает сезон обнимашек'],
-    ['🧣', 'Шарф сегодня обязателен. Пальто — это модно, а пальто с шарфом — это забота котика'],
-    ['🐝', 'Пчёлка прилетела. Жалит только тьмоками'],
-    ['😚', 'Множественные тьмоки. Копировать нельзя. Хотя тебе можно всё'],
-    ['🦖', 'Шапка-динозаврик одобрена официально. У котёнка теперь тоже такая, загляни в гардероб'],
-    ['🫂', 'Сегодня котик просто с тобой. Обнимашки, тьмоки и «ты права» весь день'],
-    ['💃', 'Пять движений за одно занятие. Тренер имба, а ты ещё имбовее'],
-    ['🌙', 'Досматриваешь что-то ночью? Котик не ругается. Но спать всё-таки пора'],
-    ['🎵', 'Котик напевает что-то глупое и думает о тебе. Песня так себе, мысли отличные'],
-    ['🍕', 'Пицца с беконом, который никто не утащил. Котик лично охраняет'],
-    ['🏆', 'Спор «кто сильнее любит» сегодня засчитан тебе. Без реванша. Ну, почти'],
-    ['🐈', 'Твой кот опять вернулся с шахты и вылизывается. Передай ему тьмок от котика'],
-    ['☕', 'Холодные лавочки отменяются. Только тёплое, только с котиком'],
-    ['🌨️', 'Если сегодня снег, это котик заказал. Красивый и не скользкий, он уточнял'],
-    ['💬', 'Сегодня ты права. Во всём. Котик согласен заранее'],
-    ['🐾', 'Котёнок передаёт мур и напоминает про перекус'],
-    ['⭐', 'Лучшая в лобби, на сервере и вообще на планете'],
-    ['😂', 'Котик придумал самую глупую шутку года. Специально ради твоего смеха. Расскажет при встрече'],
-    ['🛌', 'Сегодня можно лечь пораньше. Котик тоже ляжет. Честно-честно'],
-    ['🎮', 'Кооп в ГТА не завезли, но котик готов передавать джойстик и болеть за тебя'],
-    ['🧡', '— Ты моя радость. — А ты моё счастье. — Твоё твоё. — Моё моё'],
-    ['🎨', 'Татуировка мечты обязательно будет. Котик уже за'],
-    ['💌', 'Котик просто хочет сказать: ты очаровашка. Вот и всё окошко'],
-    ['🎅', 'Котик проверил список хороших девочек. Ты на первом месте. Со звёздочкой'],
-    ['🎄', 'Неделя до Нового года. Котик в предвкушении и немного в шапке'],
+  // ---------- праздничный календарь: 31 декабря – 8 января, окошко открывается только в свой день ----------
+  // HOL[i]: i = 0 — 31 декабря, i = 1..8 — 1..8 января.
+  var HOL = [
+    ['🎆', 'С наступающим, лапка. Следующий год тоже наш. Тьмоки множественные'],
+    ['🥂', 'С Новым годом, лапка! Первый тьмок года официально твой. И все следующие тоже'],
+    ['🛌', 'Второе января: день, когда можно вообще ничего не делать. Котик разрешает и одобряет'],
+    ['🍕', 'Салаты закончились? Котик за пиццу с беконом. Бекон никто не утащит, котик охраняет'],
+    ['🎬', 'Выбери что-нибудь вайбовое на вечер. Котик досмотрит до конца, обещает'],
     ['🍪', 'Рецепт печенек-сердечек от котика: мука, сахар и тьмоки. Не проверено, но с любовью'],
-    ['🕯️', 'Тихий вечер. Ничего не надо делать. Ты и так умница'],
-    ['🥒', 'Спасибо, что ты со мной, даже когда котик кабачок'],
-    ['🎬', 'Выбери что-нибудь вайбовое на Новый год. Котик досмотрит до конца, обещает'],
-    ['✨', 'Завтра последний день года. Котик прожил его с тобой и ни о чём не жалеет'],
-    ['🎆', 'С наступающим, лапка. Следующий год тоже наш. Тьмоки множественные']
+    ['🕯️', 'Сочельник. Котик загадывает одно желание, и оно, конечно, про тебя'],
+    ['🎄', 'С Рождеством, лапка! Котик дарит обнимашку без лимита. Действует бессрочно'],
+    ['🫂', 'Последний день праздников. Котик подвёл итог: следующий год тоже с тобой. Лучший итог']
   ];
-  var ADV_LOCK = [
-    'Рано! Это окошко откроется {d} декабря 👀',
-    'Котик держит это окошко лапой до {d} декабря',
-    'Подглядывать нельзя. Даже лапке. До {d} декабря'
+  var HOL_LOCK = [
+    'Рано! Это окошко откроется {d} 👀',
+    'Котик держит это окошко лапой до {d}',
+    'Подглядывать нельзя. Даже лапке. Только {d}'
   ];
   var advSec = document.getElementById('advSec');
   var advGrid = document.getElementById('advGrid');
@@ -455,82 +450,94 @@ window.lapkaApp = function(){
   var advDay = document.getElementById('advDay');
   var advText = document.getElementById('advText');
   var nyCount = document.getElementById('nyCount');
-  function advNow(){
-    var n = new Date(), m = n.getMonth();
-    if (m === 11) return {y:n.getFullYear(), open:n.getDate(), dec:true};
-    if (m === 0 && n.getDate() <= 14) return {y:n.getFullYear() - 1, open:31, dec:false};
+  function holDate(i){ return i === 0 ? '31 декабря' : i + ' января'; }
+  // Какое окошко сегодня: -1 — праздники ещё не начались, 0..8 — сегодняшнее, 9 — праздники прошли.
+  function holNow(){
+    var n = new Date(), m = n.getMonth(), d = n.getDate();
+    if (m === 11) return {y:n.getFullYear(), idx: d === 31 ? 0 : -1};
+    if (m === 0 && d <= 14) return {y:n.getFullYear() - 1, idx: d <= 8 ? d : 9};
     return null;
   }
-  var adv = advNow();
-  function advReady(){
-    var c = 0;
-    for (var d = 1; d <= adv.open; d++) if (S.adv.done.indexOf(d) < 0) c++;
-    return c;
+  var hol = holNow();
+  function holDone(i){ return S.hol.done.indexOf(i) > -1; }
+  function holTodayReady(){ return hol.idx >= 0 && hol.idx <= 8 && !holDone(hol.idx); }
+  function holHintText(){
+    if (hol.idx < 0) return 'Окошки открываются по одному в день, с 31 декабря по 8 января. Только день в день';
+    if (holTodayReady()) return 'Сегодняшнее окошко ждёт тебя';
+    if (hol.idx < 8) return 'На сегодня всё. Завтра новое окошко ❄️';
+    return 'Праздники закончились. Котик всё запомнил 🎄';
   }
-  function advHintText(){
-    var c = advReady();
-    if (c > 1 && !S.adv.done.length) return 'Котик опоздал с календарём, поэтому ' + c + ' ' + plural(c, ['окошко','окошка','окошек']) + ' можно открыть сразу';
-    if (c > 1) return 'Неоткрытых окошек: ' + c + '. Наверстывай';
-    if (c === 1) return adv.dec ? 'Сегодняшнее окошко ждёт тебя' : 'Осталось одно неоткрытое окошко';
-    if (!adv.dec || adv.open >= 31) return 'Все окошки открыты. Котик гордится 🎄';
-    return 'На сегодня всё. Завтра новое окошко ❄️';
+  function holPaint(b, i){
+    var done = holDone(i), state;
+    if (done) state = 'opened';
+    else if (i > hol.idx) state = 'locked';
+    else if (i < hol.idx) state = 'missed';
+    else state = 'ready today';
+    b.className = state;
+    b.textContent = '';
+    b.appendChild(el('span', 'num', done ? HOL[i][0] : (i === 0 ? '31' : String(i))));
+    b.appendChild(el('span', 'mo', i === 0 ? 'дек' : 'янв'));
+    b.setAttribute('aria-label', holDate(i) + (done ? ', открыто' : state === 'locked' ? ', ещё закрыто' : state === 'missed' ? ', пропущено' : ', можно открыть'));
   }
-  function advPaint(b, d){
-    var done = S.adv.done.indexOf(d) > -1, locked = d > adv.open;
-    b.className = locked ? 'locked' : done ? 'opened' : 'ready' + (adv.dec && d === adv.open ? ' today' : '');
-    b.textContent = done ? ADV[d-1][0] : String(d);
-    b.setAttribute('aria-label', d + ' декабря' + (locked ? ', ещё закрыто' : done ? ', открыто' : ', можно открыть'));
-  }
-  function advShow(d){
-    advDay.textContent = d + ' декабря';
-    advText.textContent = ADV[d-1][1];
+  function holShow(i){
+    advDay.textContent = holDate(i);
+    advText.textContent = HOL[i][1];
     advNote.hidden = false;
     if (!reduce){ advNote.style.animation = 'none'; void advNote.offsetWidth; advNote.style.animation = ''; }
   }
-  function advTap(b, d){
-    if (d > adv.open){
-      advHint.textContent = ADV_LOCK[d % ADV_LOCK.length].replace('{d}', d);
-      if (!reduce){ b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); }
-      return;
+  function holNope(b){ if (!reduce){ b.classList.remove('nope'); void b.offsetWidth; b.classList.add('nope'); } }
+  function holTap(b, i){
+    if (holDone(i)){ holShow(i); return; }
+    if (i > hol.idx){
+      advHint.textContent = HOL_LOCK[i % HOL_LOCK.length].replace('{d}', holDate(i));
+      holNope(b); return;
     }
-    if (S.adv.done.indexOf(d) < 0){
-      S.adv.done.push(d); save();
-      advPaint(b, d);
-      burst(b, ['✨','❄️','❤️'], d === 31 ? 24 : 9, d === 31 ? 'big' : '');
+    if (i < hol.idx){
+      advHint.textContent = 'Это окошко было на ' + holDate(i) + '. Котик расскажет его при встрече 😉';
+      holNope(b); return;
     }
-    advShow(d);
-    advHint.textContent = advHintText();
+    S.hol.done.push(i); save();
+    holPaint(b, i);
+    var big = i === 0 || i === 1 || i === 7;
+    burst(b, ['✨','❄️','❤️'], big ? 24 : 9, big ? 'big' : '');
+    holShow(i);
+    advHint.textContent = holHintText();
+    advToggleSub.textContent = 'Нажми, чтобы свернуть';
   }
   function renderNy(){
     var n = new Date();
-    if (n.getMonth() === 0){ nyCount.textContent = 'С Новым годом, лапка! 🎆'; return; }
+    if (n.getMonth() === 0){ nyCount.textContent = n.getDate() <= 8 ? 'С Новым годом, лапка! 🎆 Праздники продолжаются' : 'С Новым годом, лапка! 🎆'; return; }
     var left = Math.round(Date.UTC(n.getFullYear() + 1, 0, 1) / 864e5) - dayNum();
     nyCount.textContent = left === 1 ? 'Завтра Новый год! 🎄' : 'До Нового года ' + left + ' ' + plural(left, ['день','дня','дней']);
   }
-  if (adv){
+  var advToggleSub = document.getElementById('advToggleSub');
+  function holToggleText(){
+    if (hol.idx < 0) return 'Откроется 31 декабря';
+    if (holTodayReady()) return 'Тебя ждёт окошко на ' + holDate(hol.idx);
+    return 'Нажми, чтобы открыть';
+  }
+  if (hol){
     advSec.hidden = false;
-    if (!S.adv || S.adv.y !== adv.y || !Array.isArray(S.adv.done)){ S.adv = {y:adv.y, done:[]}; save(); }
-    for (var ad = 1; ad <= 31; ad++){
-      var ab = document.createElement('button');
-      ab.type = 'button';
-      advPaint(ab, ad);
-      ab.addEventListener('click', advTap.bind(null, ab, ad));
-      advGrid.appendChild(ab);
+    if (!S.hol || S.hol.y !== hol.y || !Array.isArray(S.hol.done)){ S.hol = {y:hol.y, done:[]}; save(); }
+    for (var hi = 0; hi < HOL.length; hi++){
+      var hb = document.createElement('button');
+      hb.type = 'button';
+      holPaint(hb, hi);
+      hb.addEventListener('click', holTap.bind(null, hb, hi));
+      advGrid.appendChild(hb);
     }
     renderNy();
-    advHint.textContent = advHintText();
+    advHint.textContent = holHintText();
     var advToggle = document.getElementById('advToggle');
     var advBody = document.getElementById('advBody');
-    var advToggleSub = document.getElementById('advToggleSub');
-    var advReadyN = advReady();
-    advToggleSub.textContent = advReadyN ? 'Тебя ждёт ' + advReadyN + ' ' + plural(advReadyN, ['окошко','окошка','окошек']) : 'Нажми, чтобы открыть';
+    advToggleSub.textContent = holToggleText();
     advToggle.addEventListener('click', function(){
       var open = advBody.hidden;
       advBody.hidden = !open;
       advToggle.setAttribute('aria-expanded', String(open));
-      advToggleSub.textContent = open ? 'Нажми, чтобы свернуть' : (advReady() ? 'Тебя ждёт ' + advReady() + ' ' + plural(advReady(), ['окошко','окошка','окошек']) : 'Нажми, чтобы открыть');
+      advToggleSub.textContent = open ? 'Нажми, чтобы свернуть' : holToggleText();
     });
-    if (adv.dec && S.adv.done.indexOf(adv.open) > -1) advShow(adv.open);
+    if (hol.idx >= 0 && hol.idx <= 8 && holDone(hol.idx)) holShow(hol.idx);
   }
 
   // ---------- погода (Владивосток) ----------
@@ -802,7 +809,7 @@ window.lapkaApp = function(){
   function renderReport(k){
     dailyTitle.textContent = slot() === 'morning' ? 'Отчёт за ночь' : 'Отчёт котика';
     dailyMeta.hidden = true;
-    var dyn = ['Тьмоков выдано за всё время: ' + S.total + '. Склад всё равно не пустеет.',
+    var dyn = ['Тьмоков выдано за сезон: ' + seasonKisses() + '. Склад всё равно не пустеет.',
                'Серия: ' + daysWord(st.n) + '. ' + kittenName() + ' растёт и передаёт мур.'];
     if (S.hugs >= 1) dyn.push('Обнимашек накоплено ' + Math.round(S.hugs) + ' сек. Выдача при встрече, без очереди.');
     var lines = pickDay(REPORT, k, 4, 11);
@@ -823,7 +830,7 @@ window.lapkaApp = function(){
     if (wx && wx.current) items.push(['Погода', 'Во Владивостоке ' + deg(wx.current.temperature_2m) + '. Синоптики рекомендуют шапку и обнимашки.']);
     else {
       var dyn = [['Животные', kittenName() + ' растёт: серия ' + daysWord(st.n) + '. Рекорд продолжается.'],
-                 ['Спорт', 'Новый рекорд: ' + S.total + ' ' + plural(S.total, ['тьмок','тьмока','тьмоков']) + ' за всё время. Соревнование продолжается.']];
+                 ['Спорт', 'Сезон ' + S.season + ': уже ' + seasonKisses() + ' ' + plural(seasonKisses(), ['тьмок','тьмока','тьмоков']) + '. Лапка идёт на Мифика, соревнование продолжается.']];
       if (S.hugs >= 1) dyn.push(['Экономика', 'Обнимашек накоплено ' + Math.round(S.hugs) + ' сек. Аналитики ждут крупную выдачу при встрече.']);
       items.push(dyn[k % dyn.length]);
     }
@@ -1169,6 +1176,17 @@ window.lapkaApp = function(){
     }
   }
 
+  // ---------- сезоны (как в мобле) ----------
+  // Новый сезон: ранг сбрасывается, но стартовый — Эпик. Прошлый сезон остаётся в карточке как награда.
+  var seasonEl = document.getElementById('season');
+  function renderSeason(){
+    seasonEl.textContent = 'Сезон ' + S.season + ' ' + SEASON_NAME;
+    if (S.prev){
+      var pr = rankOf(num(S.prev.total)).name;
+      seasonEl.appendChild(el('span', 'prev', '🏅 Сезон ' + S.prev.season + ': ' + (pr === 'Воин' ? 'Первопроходец' : pr)));
+    }
+  }
+
   var btn = document.getElementById('kiss');
   var count = document.getElementById('count');
   var extra = document.getElementById('extra');
@@ -1206,7 +1224,7 @@ window.lapkaApp = function(){
       rankNext.textContent = 'До ' + GEN[r.next] + ': ' + r.left;
     }
     rankBar.style.width = (r.prog * 100).toFixed(1) + '%';
-    var parts = ['Всего тьмоков: ' + S.total];
+    var parts = ['Тьмоков за сезон: ' + seasonKisses()];
     if (S.returned > 0) parts.push('Вернула котику: ' + S.returned);
     stats.textContent = parts.join('. ');
   }
@@ -1285,9 +1303,12 @@ window.lapkaApp = function(){
   mimicBtn.addEventListener('click', function(){ answer('mimic'); });
   unoBtn.addEventListener('click', function(){ answer('uno'); });
 
+  renderSeason();
   renderCount();
   renderRank();
   renderUlt();
+  if (S.seasonDay === todayKey() && seasonKisses() === 0)
+    rankSay.textContent = 'Новый сезон! Как в мобле: ранги сброшены. Но лапка стартует сразу с Эпика, котик договорился с матчмейкингом 😎';
   if (S.pending) ultSay.textContent = 'Котик использовал «Множественные тьмоки». Ответишь?';
   if (S.total < 100 && !rankSay.textContent) rankSay.textContent = RANK_LINES['Воин'];
 };

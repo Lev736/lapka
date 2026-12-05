@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Доброе утро, лапка</title>
-<script>(function(){var d=document.documentElement,n=new Date(),h=n.getHours(),m=n.getMonth();d.classList.add("js");if(h>=21||h<4){d.classList.add("night");d.setAttribute("data-theme","dark");}if(m===11||(m===0&&n.getDate()<=14))d.classList.add("winter");})();</script>
+<script>(function(){var d=document.documentElement,n=new Date(),h=n.getHours(),m=n.getMonth();d.classList.add("js");if(h>=21||h<4){d.classList.add("night");d.setAttribute("data-theme","dark");}if(m===11||(m===0&&n.getDate()<=14))d.classList.add("winter");var k=null;try{k=localStorage.getItem("lapka-key");}catch(e){}if(!k&&!/k=[0-9a-f]{32}/.test(location.hash)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))d.classList.add("locked");})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -222,6 +222,8 @@ html:not(.js) main > :not(.hero){display:none}
 .counter-btns .give-btn{border-color:var(--kiss);font-size:18px;padding:11px 24px}
 
 .rank{margin:26px auto 0;max-width:320px;background:var(--paper);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px 16px;text-align:left}
+.season{margin:0 0 4px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-weight:800;font-size:13.5px;color:var(--r-epic)}
+.season .prev{color:var(--r-leg)}
 .rank-name{margin:0;font:700 28px/1.1 "Caveat",cursive}
 .rank-name .stars{color:var(--r-leg);white-space:nowrap}
 .rank .bar{margin-top:10px;height:8px}
@@ -378,18 +380,38 @@ html.winter .xhat{display:inline}
 .patch-close{margin-top:10px;display:block;width:100%;background:transparent;border:2px solid var(--line);border-radius:999px;padding:9px;font-weight:800;color:var(--ink-soft)}
 .patch-open{border:0;margin:0;color:var(--ink)}
 
-/* новогодний календарь */
+/* замок для чужих */
+html.locked main > :not(.hero):not(.gate-sec){display:none}
+html.locked .lead,html.locked #snow{display:none}
+.gate-sec{margin-top:30px}
+html:not(.locked) .gate-sec{display:none}
+.gate{background:var(--paper);border-radius:18px;box-shadow:var(--shadow);padding:18px 18px 16px;text-align:center}
+.gate.nope{animation:nope .35s ease}
+.gate-title{margin:0;font:700 30px/1.1 "Caveat",cursive}
+.gate-sub{margin:6px 0 14px;color:var(--ink-soft);font-size:15.5px}
+.gate-row{display:flex;gap:8px}
+.gate input{flex:1;min-width:0;font:800 17px/1.3 "Nunito",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:11px 16px}
+.gate input:focus{outline:0;border-color:var(--kiss)}
+.gate .tug-btn{padding:11px 20px;font-size:17px}
+.gate-say{margin:12px 0 0;min-height:1.4em;font-weight:700;font-size:15px;color:var(--ink-soft)}
+
+/* праздничный календарь */
 .adv-sec{text-align:center}
 .adv-sec #advBody{text-align:left;margin-top:16px}
 .adv-toggle{display:block;width:100%;background:var(--paper);border:0;border-radius:16px;box-shadow:var(--shadow);padding:14px 18px;font:700 28px/1.1 "Caveat",cursive;color:var(--ink)}
 .adv-toggle-sub{display:block;margin-top:4px;font:800 14px/1.3 "Nunito",sans-serif;color:var(--kiss)}
 .ny-count{margin:-4px 0 6px;font-weight:800;font-size:17px;color:var(--kiss)}
-.adv{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
-.adv button{aspect-ratio:1;min-height:44px;border:0;border-radius:10px;background:var(--paper);box-shadow:var(--shadow);font:700 23px/1 "Caveat",cursive;color:var(--ink);padding:0;display:grid;place-items:center}
+.adv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+.adv button{aspect-ratio:1;min-height:64px;border:0;border-radius:14px;background:var(--paper);box-shadow:var(--shadow);color:var(--ink);padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.adv .num{font:700 34px/1 "Caveat",cursive}
+.adv .mo{font:800 12px/1 "Nunito",system-ui,sans-serif;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.5px}
 .adv button.ready{box-shadow:0 0 0 2px var(--r-leg),var(--shadow)}
 .adv button.today{animation:wiggle 1.8s ease-in-out infinite}
-.adv button.locked{background:transparent;box-shadow:none;border:2px dashed var(--line);color:var(--ink-soft);opacity:.6}
-.adv button.opened{background:var(--kiss);color:var(--kiss-ink);font-size:20px}
+.adv button.locked{background:transparent;box-shadow:none;border:2px dashed var(--line);color:var(--ink-soft);opacity:.7}
+.adv button.missed{background:transparent;box-shadow:none;border:2px dashed var(--line);color:var(--ink-soft);opacity:.4}
+.adv button.opened{background:var(--kiss);color:var(--kiss-ink)}
+.adv button.opened .num{font-size:28px}
+.adv button.opened .mo{color:var(--kiss-ink);opacity:.8}
 .adv button.nope{animation:nope .35s ease}
 .adv-hint{margin:12px 0 0;font-size:14.5px;font-weight:700;color:var(--ink-soft);min-height:1.3em;text-align:center}
 .adv-note{margin:12px 0 0;background:var(--paper);border-radius:12px;box-shadow:var(--shadow);border-left:6px solid var(--kiss);padding:12px 16px 14px;animation:pop-in .3s ease both}
@@ -472,14 +494,29 @@ html.winter .xhat{display:inline}
     <p class="nojs">Похоже, это открылось как обычный файл, и всё живое тут спит 🙈 Открой по ссылке от котика, там всё тыкается.</p>
   </header>
 
+  <section class="gate-sec">
+    <form class="gate" id="gate" autocomplete="off" hidden>
+      <p class="gate-title">Эта страничка для одной лапки 🔒</p>
+      <p class="gate-sub">Если ты та самая лапка, введи кодовое слово от котика</p>
+      <div class="gate-row">
+        <input type="password" id="gateWord" aria-label="Кодовое слово" placeholder="Кодовое слово" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="tug-btn">Войти</button>
+      </div>
+      <p class="gate-say" id="gateSay" aria-live="polite"></p>
+    </form>
+  </section>
+
   <section class="patch-sec" id="patchSec" hidden>
     <div class="patch" id="patch">
-      <div class="patch-head"><p class="patch-title">Список изменений</p><span class="patch-ver">Патч 2.0 «Зима»</span></div>
+      <div class="patch-head"><p class="patch-title">Список изменений</p><span class="patch-ver">Патч 2.1 «Зима»</span></div>
       <ul>
+        <li>🏆 <b>Сезон 2 «Зима».</b> Ранги тьмоков сброшены, как в мобле. Но ты стартуешь сразу с Эпика</li>
+        <li>🔒 <b>Страничка теперь только твоя.</b> Прогресс сохраняется и не пропадает, даже если открыть с другого телефона</li>
+        <li>🔥 <b>Серия восстановлена</b> и больше не сбросится</li>
+        <li>🎁 <b>Праздничный календарь:</b> с 31 декабря по 8 января, по окошку в день. Только день в день</li>
         <li>❄️ <b>Снег</b> идёт прямо по странице. Шапку всё равно надень</li>
         <li>👕 <b>Гардероб котёнка:</b> выбирай, в чём он сегодня. Есть шапка-динозаврик</li>
         <li>🎅 <b>Новогодние скины</b> для солнышка и луны</li>
-        <li>🎁 <b>Новогодний календарь:</b> каждый день новое окошко до 31 декабря</li>
         <li>🫂 <b>Кнопка «Пожаловаться котику».</b> Если кто-то обидел</li>
         <li>🧰 <b>В сундук</b> положили новые комплименты</li>
         <li>⚖️ <b>Баланс:</b> подкрутку первого сундука убрали. Гарант леги на 7-й сундук остался</li>
@@ -573,9 +610,9 @@ html.winter .xhat{display:inline}
     </div>
   </section>
     <section class="adv-sec" id="advSec" hidden>
-    <button type="button" class="adv-toggle" id="advToggle" aria-expanded="false" aria-controls="advBody">🎁 Новогодний календарь<span class="adv-toggle-sub" id="advToggleSub"></span></button>
+    <button type="button" class="adv-toggle" id="advToggle" aria-expanded="false" aria-controls="advBody">🎁 Праздничный календарь<span class="adv-toggle-sub" id="advToggleSub"></span></button>
     <div id="advBody" hidden>
-    <h2>Новогодний календарь</h2>
+    <h2>Праздничный календарь</h2>
     <p class="ny-count" id="nyCount"></p>
     <p class="sub">В планах: печеньки-сердечки 🍪, что-нибудь вайбовое 🎬 и обнимашки без лимита 🫂</p>
     <div class="adv" id="advGrid"></div>
@@ -713,6 +750,7 @@ html.winter .xhat{display:inline}
     </div>
 
     <div class="rank">
+      <p class="season" id="season"></p>
       <p class="rank-name" id="rankName">Воин</p>
       <div class="bar"><i id="rankBar"></i></div>
       <p class="rank-next" id="rankNext"></p>
@@ -749,7 +787,7 @@ html.winter .xhat{display:inline}
 </main>
 <div id="snow" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
-<script src="sync.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="sync.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>
