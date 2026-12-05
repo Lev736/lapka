@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Доброе утро, лапка</title>
-<script>(function(){var d=document.documentElement,n=new Date(),h=n.getHours(),m=n.getMonth();d.classList.add("js");if(h>=21||h<4){d.classList.add("night");d.setAttribute("data-theme","dark");}if(m===11||(m===0&&n.getDate()<=14))d.classList.add("winter");var k=null;try{k=localStorage.getItem("lapka-key");}catch(e){}if(!k&&!/k=[0-9a-f]{32}/.test(location.hash)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))d.classList.add("locked");})();</script>
+<script>(function(){var d=document.documentElement,n=new Date(),h=n.getHours(),m=n.getMonth();d.classList.add("js");if(h>=21||h<4){d.classList.add("night");d.setAttribute("data-theme","dark");}if(m===11||(m===0&&n.getDate()<=14))d.classList.add("winter");var k=null;try{k=localStorage.getItem("lapka-key")||localStorage.getItem("lapka-open");}catch(e){}if(!k&&!/k=[0-9a-f]{32}/.test(location.hash)&&!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname))d.classList.add("locked");})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -393,6 +393,7 @@ html:not(.locked) .gate-sec{display:none}
 .gate input{flex:1;min-width:0;font:800 17px/1.3 "Nunito",system-ui,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:11px 16px}
 .gate input:focus{outline:0;border-color:var(--kiss)}
 .gate .tug-btn{padding:11px 20px;font-size:17px}
+.local-note{margin:14px auto 0;max-width:34ch;padding:8px 14px;border-radius:12px;background:var(--paper);box-shadow:var(--shadow);font-weight:700;font-size:14px;line-height:1.4;color:var(--ink-soft)}
 .gate-say{margin:12px 0 0;min-height:1.4em;font-weight:700;font-size:15px;color:var(--ink-soft)}
 
 /* праздничный календарь */
@@ -491,6 +492,7 @@ html:not(.locked) .gate-sec{display:none}
     </svg>
     <h1 id="hello">Доброе утро,<br>лапка</h1>
     <p class="lead" id="lead">Котик выпустил зимнее обновление ❄️ Тыкай на всё, что тыкается.</p>
+    <p class="local-note" id="localNote" hidden>Тут прогресс сохраняется только на этом устройстве. Чтобы он был везде, открой личную ссылку от котика 💌</p>
     <p class="nojs">Похоже, это открылось как обычный файл, и всё живое тут спит 🙈 Открой по ссылке от котика, там всё тыкается.</p>
   </header>
 
@@ -787,7 +789,7 @@ html:not(.locked) .gate-sec{display:none}
 </main>
 <div id="snow" aria-hidden="true"></div>
 <div id="fx" aria-hidden="true"></div>
-<script src="sync.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="sync.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>

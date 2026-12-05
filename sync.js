@@ -1,10 +1,11 @@
 // Синхронизация прогресса через Firebase Realtime Database + замок для чужих.
 // Локально всё лежит в localStorage; база — общая копия для всех её браузеров и телефонов.
-// Ключ к записи в базе есть только в личной ссылке (#k=...) или получается из кодового слова.
+// Ключ к записи в базе (случайный) есть только в личной ссылке (#k=...): только она читает и пишет базу.
+// Кодовое слово открывает страницу без базы — прогресс тогда хранится лишь в этом браузере.
 // В коде ключа нет: правила базы пускают только к одной записи, и без ключа её не найти.
 (function(){
   var DB = 'https://lapka-5c96b-default-rtdb.europe-west1.firebasedatabase.app';
-  var KEY = 'lapka-v2', CKEY = 'lapka-coupons', UKEY = 'lapka-u', SKEY = 'lapka-key';
+  var KEY = 'lapka-v2', CKEY = 'lapka-coupons', UKEY = 'lapka-u', SKEY = 'lapka-key', OKEY = 'lapka-open';
   var URL = null, remote = null, timer = null, busy = false, again = false;
   var root = document.documentElement;
 
@@ -143,6 +144,14 @@
   window.lapkaSync = {push: schedule, ready: function(){ appReady = true; start(); }};
 
   function useKey(k){ URL = DB + '/s/' + k + '.json'; }
+  // Вход по кодовому слову: страница открывается, но с базой не работает вообще —
+  // всё сохраняется только в этом браузере. Писать в базу может только личная ссылка.
+  function startLocal(){
+    URL = null;
+    var note = document.getElementById('localNote');
+    if (note) note.hidden = false;
+    pulled = true; start();
+  }
   function load(fromStorage){
     pull(3500).then(function(rem){
       var merged = mergeDoc(localDoc(), rem);
@@ -151,9 +160,10 @@
       if (JSON.stringify(merged) !== JSON.stringify(rem)) flush();
     }).catch(function(e){
       if (e && e.denied){
-        URL = null;
         try { localStorage.removeItem(SKEY); } catch(err) {}
-        lock('Ссылка устарела. Введи кодовое слово');
+        if (get(OKEY)){ startLocal(); return; }
+        URL = null;
+        lock('Эта ссылка больше не работает. Попроси у котика новую или введи кодовое слово');
         return;
       }
       // Нет сети: если ключ уже был проверен раньше — открываемся на локальных данных.
@@ -163,10 +173,12 @@
   }
 
   // ---------- замок ----------
+  // Проверочный хэш кодового слова. Он открывает только саму страницу, ключа к базе из него не получить.
+  var GATE = 'bca93fd1a662a826ddc6a23fad1507491ff5ae8f139f715153118060ebedaf66';
   function sha(text){
     var data = new TextEncoder().encode(text);
     return crypto.subtle.digest('SHA-256', data).then(function(buf){
-      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('').slice(0, 32);
+      return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join('');
     });
   }
   // Регистр, ё/е, знаки препинания и лишние пробелы не важны: «Моя кошечка!» = «моя кошечка».
@@ -191,36 +203,20 @@
       if (!window.crypto || !crypto.subtle){ say.textContent = 'Этот браузер не умеет проверять слово. Открой личную ссылку от котика'; return; }
       trying = true;
       say.textContent = 'Котик проверяет…';
-      sha('lapka|' + w).then(function(k){
-        useKey(k);
-        // Основное слово ведёт прямо к записи. Запасное — к указателю a/<ключ>, где лежит основной ключ.
-        return pull(8000).then(function(rem){ return {k: k, rem: rem}; }, function(err){
-          if (!err || !err.denied) throw err;
-          return timeout(fetch(DB + '/a/' + k + '.json', {cache: 'no-store'}), 8000).then(function(r){
-            if (r.status === 401 || r.status === 403) throw err;
-            if (!r.ok) throw new Error('db ' + r.status);
-            return r.json();
-          }).then(function(main){
-            if (typeof main !== 'string' || !/^[0-9a-f]{32}$/.test(main)) throw err;
-            useKey(main);
-            return pull(8000).then(function(rem){ return {k: main, rem: rem}; });
-          });
-        });
-      }).then(function(res){
-        put(SKEY, res.k);
-        box.hidden = true;
-        var merged = mergeDoc(localDoc(), res.rem);
-        writeLocal(merged);
-        pulled = true; start();
-        if (JSON.stringify(merged) !== JSON.stringify(res.rem)) flush();
-      }).catch(function(err){
-        URL = null;
+      sha('lapka-gate|' + w).then(function(h){
         trying = false;
-        if (err && err.denied){
+        if (h !== GATE){
           say.textContent = 'Не то слово 🙈 Попробуй ещё';
           box.classList.remove('nope'); void box.offsetWidth; box.classList.add('nope');
           input.select();
-        } else say.textContent = 'Не получилось достучаться до сервера. Проверь интернет и попробуй ещё раз';
+          return;
+        }
+        put(OKEY, true);
+        box.hidden = true;
+        startLocal();
+      }).catch(function(){
+        trying = false;
+        say.textContent = 'Не получилось проверить слово. Открой личную ссылку от котика';
       });
     });
     setTimeout(function(){ try { input.focus({preventScroll: true}); } catch(e) {} }, 300);
@@ -243,5 +239,6 @@
   }
   var key = m ? m[1] : get(SKEY);
   if (typeof key === 'string' && /^[0-9a-f]{32}$/.test(key)){ useKey(key); load(!m); }
+  else if (get(OKEY)) startLocal();
   else lock();
 })();
