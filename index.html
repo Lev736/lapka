@@ -378,23 +378,11 @@ html.winter .xhat{display:inline}
 .patch-close{margin-top:10px;display:block;width:100%;background:transparent;border:2px solid var(--line);border-radius:999px;padding:9px;font-weight:800;color:var(--ink-soft)}
 .patch-open{border:0;margin:0;color:var(--ink)}
 
-/* портрет */
-.pt-sec{text-align:center}
-.easel{background:var(--paper);border-radius:16px;box-shadow:var(--shadow);padding:14px 14px 18px}
-.canvas{position:relative;background:#FFFDF7;border-radius:10px;border:2px dashed #CFD9E8;padding:10px 6px 0;overflow:hidden;transition:border-color .4s}
-.canvas.done{border-style:solid;border-color:var(--r-leg)}
-.pt{display:block;width:100%;max-width:270px;height:auto;margin:0 auto}
-.pt path{stroke:#3A2A1C;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0;fill-opacity:0;transition:fill-opacity .9s ease}
-.pt path.on{stroke-opacity:1}
-.pt path.ns{stroke:none}
-.pt path.lash{stroke-width:3.2}
-.pt path.lit,.pt.painted path{fill-opacity:1}
-.canvas-empty{position:absolute;inset:0;margin:0;display:grid;place-items:center;font:700 28px/1.2 "Caveat",cursive;color:#8A93A8}
-.pt-say{min-height:2.4em;margin:14px 0 4px;font:700 24px/1.15 "Caveat",cursive}
-.pt-note{margin:0 0 6px;font-weight:800;color:var(--kiss)}
-.pt-sec .tug-btn{margin-top:8px}
-
 /* новогодний календарь */
+.adv-sec{text-align:center}
+.adv-sec #advBody{text-align:left;margin-top:16px}
+.adv-toggle{display:block;width:100%;background:var(--paper);border:0;border-radius:16px;box-shadow:var(--shadow);padding:14px 18px;font:700 28px/1.1 "Caveat",cursive;color:var(--ink)}
+.adv-toggle-sub{display:block;margin-top:4px;font:800 14px/1.3 "Nunito",sans-serif;color:var(--kiss)}
 .ny-count{margin:-4px 0 6px;font-weight:800;font-size:17px;color:var(--kiss)}
 .adv{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .adv button{aspect-ratio:1;min-height:44px;border:0;border-radius:10px;background:var(--paper);box-shadow:var(--shadow);font:700 23px/1 "Caveat",cursive;color:var(--ink);padding:0;display:grid;place-items:center}
@@ -488,7 +476,6 @@ html.winter .xhat{display:inline}
     <div class="patch" id="patch">
       <div class="patch-head"><p class="patch-title">Список изменений</p><span class="patch-ver">Патч 2.0 «Зима»</span></div>
       <ul>
-        <li>🎨 <b>Котик нарисовал твой портрет.</b> Пришлось постараться. Смотри чуть ниже</li>
         <li>❄️ <b>Снег</b> идёт прямо по странице. Шапку всё равно надень</li>
         <li>👕 <b>Гардероб котёнка:</b> выбирай, в чём он сегодня. Есть шапка-динозаврик</li>
         <li>🎅 <b>Новогодние скины</b> для солнышка и луны</li>
@@ -500,46 +487,6 @@ html.winter .xhat{display:inline}
       <button type="button" class="patch-close" id="patchClose">Понятно, котик ❤️</button>
     </div>
     <button type="button" class="badge patch-open" id="patchOpen" hidden>❄️ Что нового в патче</button>
-  </section>
-
-  <section class="pt-sec">
-    <h2>Портрет от котика</h2>
-    <div class="easel">
-      <div class="canvas" id="ptCanvas">
-        <svg class="pt" id="ptSvg" viewBox="0 0 240 250" aria-hidden="true">
-          <path data-s="1" fill="#F3D867" d="M26 246 C14 150 36 56 120 48 C204 56 226 150 214 246 Z"/>
-          <path data-s="2" fill="#A8C47C" d="M106 52 C98 26 122 6 138 18 C148 27 142 44 134 51 Z"/>
-          <path data-s="3" fill="#FFFFFF" d="M66 96 a16 18 0 1 0 32 0 a16 18 0 1 0 -32 0 Z"/>
-          <path data-s="3" fill="#FFFFFF" d="M142 96 a16 18 0 1 0 32 0 a16 18 0 1 0 -32 0 Z"/>
-          <path data-s="3" class="ns" fill="#2B2B2B" d="M74 100 a9 10 0 1 0 18 0 a9 10 0 1 0 -18 0 Z"/>
-          <path data-s="3" class="ns" fill="#2B2B2B" d="M150 100 a9 10 0 1 0 18 0 a9 10 0 1 0 -18 0 Z"/>
-          <path data-s="3" class="ns" fill="#FFFFFF" d="M80 95 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z"/>
-          <path data-s="3" class="ns" fill="#FFFFFF" d="M156 95 a3 3 0 1 0 6 0 a3 3 0 1 0 -6 0 Z"/>
-          <path data-s="4" fill="#F7D9C4" d="M52 136 C70 122 170 122 188 136 L192 214 C150 226 90 226 48 214 Z"/>
-          <path data-s="4" fill="#7A5236" d="M52 136 C40 160 40 196 48 214 L62 212 C56 190 56 164 66 134 Z"/>
-          <path data-s="4" fill="#7A5236" d="M188 136 C200 160 200 196 192 214 L178 212 C184 190 184 164 174 134 Z"/>
-          <path data-s="12" class="ns" fill="#F29BA8" opacity=".6" d="M66 194 a12 7 0 1 0 24 0 a12 7 0 1 0 -24 0 Z"/>
-          <path data-s="12" class="ns" fill="#F29BA8" opacity=".6" d="M150 194 a12 7 0 1 0 24 0 a12 7 0 1 0 -24 0 Z"/>
-          <path data-s="7" fill="#FFFFFF" d="M78 176 C86 166 106 166 114 176 C106 184 86 184 78 176 Z"/>
-          <path data-s="8" fill="#7A7350" d="M88 176 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/>
-          <path data-s="8" class="ns" fill="#2B2B2B" d="M92.5 176 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z"/>
-          <path data-s="8" class="ns" fill="#FFFFFF" d="M97.5 172.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 Z"/>
-          <path data-s="9" fill="#FFFFFF" d="M126 176 C134 166 154 166 162 176 C154 184 134 184 126 176 Z"/>
-          <path data-s="9" fill="#7A7350" d="M136 176 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0 Z"/>
-          <path data-s="9" class="ns" fill="#2B2B2B" d="M140.5 176 a3.5 3.5 0 1 0 7 0 a3.5 3.5 0 1 0 -7 0 Z"/>
-          <path data-s="9" class="ns" fill="#FFFFFF" d="M145.5 172.5 a1.8 1.8 0 1 0 3.6 0 a1.8 1.8 0 1 0 -3.6 0 Z"/>
-          <path data-s="10" class="lash" fill="none" d="M75 175 C84 162 108 162 117 172 M117 172 l5 -4 M113 168 l4 -5 M123 172 C132 162 156 162 165 175 M123 172 l-5 -4 M127 168 l-4 -5"/>
-          <path data-s="11" fill="none" d="M80 160 C90 154 104 154 112 158 M128 158 C136 154 150 154 160 160"/>
-          <path data-s="5" fill="#FFFFFF" d="M48 134 C80 118 160 118 192 134 L184 148 L172 134 L162 150 L150 132 L138 150 L126 130 L114 150 L102 132 L90 150 L78 134 L66 148 Z"/>
-          <path data-s="6" fill="#F3D867" d="M16 248 C18 214 52 194 120 196 C188 194 222 214 224 248 Z"/>
-          <path data-s="6" fill="none" d="M60 218 q8 -6 16 0 M104 212 q8 -6 16 0 M150 216 q8 -6 16 0 M84 234 q8 -6 16 0 M132 232 q8 -6 16 0"/>
-        </svg>
-        <p class="canvas-empty" id="ptEmpty">Холст пока пустой</p>
-      </div>
-      <p class="pt-say" aria-live="polite"><span id="ptFace">✏️</span> <span id="ptSay">Котик хочет нарисовать твой портрет. Можно?</span></p>
-      <p class="pt-note" id="ptNote" hidden>Нарисовал как смог. В жизни ты ещё красивее ❤️</p>
-      <button type="button" class="tug-btn" id="ptGo">Нарисовать лапку</button>
-    </div>
   </section>
 
   <section class="streak-sec">
@@ -626,6 +573,8 @@ html.winter .xhat{display:inline}
     </div>
   </section>
     <section class="adv-sec" id="advSec" hidden>
+    <button type="button" class="adv-toggle" id="advToggle" aria-expanded="false" aria-controls="advBody">🎁 Новогодний календарь<span class="adv-toggle-sub" id="advToggleSub"></span></button>
+    <div id="advBody" hidden>
     <h2>Новогодний календарь</h2>
     <p class="ny-count" id="nyCount"></p>
     <p class="sub">В планах: печеньки-сердечки 🍪, что-нибудь вайбовое 🎬 и обнимашки без лимита 🫂</p>
@@ -634,6 +583,7 @@ html.winter .xhat{display:inline}
     <div class="adv-note" id="advNote" aria-live="polite" hidden>
       <span class="adv-day" id="advDay"></span>
       <p class="adv-text" id="advText"></p>
+    </div>
     </div>
   </section>
 

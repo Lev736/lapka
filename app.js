@@ -117,124 +117,6 @@
     });
   }
 
-  // ---------- портрет ----------
-  var ptSvg = document.getElementById('ptSvg');
-  var ptCanvas = document.getElementById('ptCanvas');
-  var ptEmpty = document.getElementById('ptEmpty');
-  var ptFace = document.getElementById('ptFace');
-  var ptSay = document.getElementById('ptSay');
-  var ptNote = document.getElementById('ptNote');
-  var ptGo = document.getElementById('ptGo');
-  var ptPaths = Array.prototype.slice.call(ptSvg.querySelectorAll('path'));
-  var PT_STEPS = [
-    {s:1, say:'Капюшон. Пушистый, как в жизни'},
-    {s:2, say:'Рожок. Самая важная деталь'},
-    {s:3, say:'Глазки у динозаврика. Это легко'},
-    {s:4, say:'Теперь ты. Аккуратно…'},
-    {s:5, say:'Зубки, чтобы никто не обижал'},
-    {s:6, say:'Шарф до носа. Котик одобряет'},
-    {s:7, say:'Твои глаза. Сейчас…', stare:true},
-    {s:8, say:'Цвет глаз. Подбирал дольше всего', stare:true},
-    {s:9, say:'Второй глаз…', stare:true},
-    {s:10, say:'Ресницы. Нечестно красивые', stare:true},
-    {s:11, say:'Брови'},
-    {s:12, say:'Румянец. Наверное, ты сейчас покраснела по-настоящему'}
-  ];
-  var PT_STARE = [
-    'Ой. Засмотрелся',
-    'Засмотрелся. Опять',
-    'Так, соберись, котик…',
-    'Невозможно рисовать, когда на тебя так смотрят',
-    'Такие глаза с первого раза не нарисовать',
-    'Котик забыл, что рисует. Но помнит, на кого смотрит',
-    'Карандаш упал. Котик даже не заметил',
-    'Ещё секундочку посмотрю и продолжу'
-  ];
-  var ptRun = 0;
-  function ptSet(face, text){ ptFace.textContent = face; ptSay.textContent = text; }
-  function ptReset(){
-    ptSvg.classList.remove('painted');
-    ptCanvas.classList.remove('done');
-    ptPaths.forEach(function(p){
-      p.classList.remove('on');
-      p.classList.remove('lit');
-      if (p.classList.contains('ns')) return;
-      var L = 0;
-      try { L = p.getTotalLength(); } catch(e) {}
-      p.style.transition = 'none';
-      p.style.strokeDasharray = L ? L + ' ' + L : 'none';
-      p.style.strokeDashoffset = L ? String(L) : '0';
-    });
-  }
-  function ptDraw(s){
-    ptPaths.forEach(function(p){
-      if (p.getAttribute('data-s') !== String(s)) return;
-      if (p.classList.contains('ns')){ p.classList.add('lit'); return; }
-      p.classList.add('on');
-      void p.getBoundingClientRect();
-      p.style.transition = 'stroke-dashoffset .8s ease, fill-opacity .9s ease';
-      p.style.strokeDashoffset = '0';
-    });
-  }
-  function ptShowAll(){
-    ptPaths.forEach(function(p){
-      p.style.transition = 'none';
-      p.style.strokeDasharray = 'none';
-      p.style.strokeDashoffset = '0';
-      if (p.classList.contains('ns')) p.classList.add('lit'); else p.classList.add('on');
-    });
-  }
-  function ptFinish(n, fresh){
-    ptSvg.classList.add('painted');
-    ptCanvas.classList.add('done');
-    ptEmpty.hidden = true;
-    ptSet('😻', fresh
-      ? 'Готово! С ' + (n + 1) + '-й попытки: котик всё время засматривался на твои глаза'
-      : 'Портрет лапки. Котик засматривался на твои глаза ' + n + ' ' + plural(n, ['раз','раза','раз']));
-    ptNote.hidden = false;
-    ptGo.disabled = false;
-    ptGo.textContent = 'Посмотреть, как котик рисует';
-    if (fresh){
-      S.pt = n; save();
-      burst(ptCanvas, ['❤️','✨','😻'], 22, 'big');
-    }
-  }
-  function ptQueue(list, run){
-    var i = 0;
-    (function next(){
-      if (run !== ptRun || i >= list.length) return;
-      var d = list[i++]() || 0;
-      setTimeout(next, d);
-    })();
-  }
-  function ptStart(){
-    ptRun++;
-    var run = ptRun, stares = 0, phrases = mix(PT_STARE), acts = [];
-    ptReset();
-    ptGo.disabled = true;
-    ptEmpty.hidden = true;
-    ptNote.hidden = true;
-    acts.push(function(){ ptSet('✏️', 'Котик берёт карандаш…'); return 1000; });
-    PT_STEPS.forEach(function(step){
-      if (step.stare){
-        var times = Math.random() < 0.45 ? 2 : 1;
-        for (var k = 0; k < times; k++){
-          acts.push(function(){ ptSet('😻', '👀 …'); return 900; });
-          acts.push(function(){ stares++; ptSet('😻', phrases[(stares - 1) % phrases.length]); return 1600; });
-        }
-      }
-      acts.push(function(){ ptSet('✏️', step.say); ptDraw(step.s); return 1200; });
-    });
-    acts.push(function(){ ptSet('🎨', 'Раскрашиваю…'); ptSvg.classList.add('painted'); return 1400; });
-    acts.push(function(){ ptFinish(stares, true); return 0; });
-    ptQueue(acts, run);
-  }
-  if (typeof S.pt === 'number'){ ptShowAll(); ptFinish(S.pt, false); }
-  ptGo.addEventListener('click', function(){
-    if (reduce){ ptShowAll(); ptFinish(6, true); return; }
-    ptStart();
-  });
-
   // ---------- daily chest ----------
   var POOL = {
     common: [
@@ -512,7 +394,8 @@
     b.type = 'button';
     b.dataset.id = k.id;
     var locked = k.stage && stageOf(st.pet) < k.stage;
-    b.textContent = locked ? '👑 с 50-го дня' : k.label;
+    var cLeft = STAGE_AT[k.stage - 1] - st.pet;
+    b.textContent = locked ? '👑 через ' + cLeft + ' ' + plural(cLeft, ['день','дня','дней']) : k.label;
     b.disabled = !!locked;
     b.addEventListener('click', function(){
       S.skin = k.id; save();
@@ -635,6 +518,17 @@
     }
     renderNy();
     advHint.textContent = advHintText();
+    var advToggle = document.getElementById('advToggle');
+    var advBody = document.getElementById('advBody');
+    var advToggleSub = document.getElementById('advToggleSub');
+    var advReadyN = advReady();
+    advToggleSub.textContent = advReadyN ? 'Тебя ждёт ' + advReadyN + ' ' + plural(advReadyN, ['окошко','окошка','окошек']) : 'Нажми, чтобы открыть';
+    advToggle.addEventListener('click', function(){
+      var open = advBody.hidden;
+      advBody.hidden = !open;
+      advToggle.setAttribute('aria-expanded', String(open));
+      advToggleSub.textContent = open ? 'Нажми, чтобы свернуть' : (advReady() ? 'Тебя ждёт ' + advReady() + ' ' + plural(advReady(), ['окошко','окошка','окошек']) : 'Нажми, чтобы открыть');
+    });
     if (adv.dec && S.adv.done.indexOf(adv.open) > -1) advShow(adv.open);
   }
 
